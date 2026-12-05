@@ -167,7 +167,7 @@ export function AdminOrders() {
                 <td className="p-2">{formatCount(o.start_count)}</td>
                 <td className="p-2">{formatCount(o.remains)}</td>
                 <td className="p-2">{money(o.charge)}</td>
-                <td className="p-2">{o.provider_name || "—"}</td>
+                <td className="p-2">{o.provider_name || <span className="text-slate-500">Manual</span>}</td>
                 <td className="p-2"><Badge className={statusTone[o.status]}>{prettyStatus(o.status)}</Badge></td>
                 <td className="p-2"><RefillBadge supported={o.refill?.refillSupported} days={o.refill?.refillDays} display={o.refill?.display} /></td>
                 <td className="p-2 text-slate-500">{formatDate(o.created_at)}</td>
@@ -235,7 +235,7 @@ function OrderDrawer({ order, onClose, onChanged }: { order: Order; onClose: () 
         {o.profit != null && <div><dt className="text-slate-500">Profit</dt><dd className="font-medium">{money(o.profit)}</dd></div>}
         <div className="sm:col-span-2"><dt className="text-slate-500">Target</dt><dd className="break-all font-medium">{o.target}</dd></div>
         {o.comments ? <div className="sm:col-span-2"><dt className="text-slate-500">Comments</dt><dd className="whitespace-pre-wrap break-words font-medium">{o.comments}</dd></div> : null}
-        <div><dt className="text-slate-500">Provider</dt><dd className="font-medium">{o.provider_name || "—"}</dd></div>
+        <div><dt className="text-slate-500">Provider</dt><dd className="font-medium">{o.provider_name || "Manual (no provider)"}</dd></div>
         <div><dt className="text-slate-500">Provider order</dt><dd className="font-mono text-xs">{o.provider_order_id || "—"}</dd></div>
         {o.admin_note ? <div className="sm:col-span-2"><dt className="text-slate-500">Provider note</dt><dd className="break-words font-medium text-rose-600">{o.admin_note}</dd></div> : null}
         <div><dt className="text-slate-500">Created</dt><dd className="font-medium">{formatDate(o.created_at)}</dd></div>
@@ -492,7 +492,7 @@ function CreateUserModal({ onClose }: { onClose: () => void }) {
             toast.success("User created");
             qc.invalidateQueries({ queryKey: ["admin-users"] });
             onClose();
-          } catch (e) { toast.error(e instanceof ApiError ? e.message : "Failed"); }
+          } catch (e) { toast.error(errorMessage(e, "Could not create user")); }
         }}>Create</Button>
       </div>
     </Modal>
@@ -511,6 +511,17 @@ export function AdminUserDetail() {
   const u = detail.data?.user;
   const [amount, setAmount] = useState("10");
   const [reason, setReason] = useState("Admin adjustment");
+  const [nextRole, setNextRole] = useState<string | null>(null);
+  const changeRole = useMutation({
+    mutationFn: (role: string) => api(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify({ role }) }),
+    onSuccess: () => {
+      toast.success("Role updated");
+      setNextRole(null);
+      qc.invalidateQueries({ queryKey: ["user", id] });
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e) => toast.error(errorMessage(e, "Could not change role")),
+  });
   const removing = useMutation({
     mutationFn: () => api<{ deleted?: boolean }>(`/admin/users/${id}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -551,6 +562,20 @@ export function AdminUserDetail() {
         onClose={() => { if (!removing.isPending) setConfirmDelete(false); }}
         onConfirm={() => { if (!removing.isPending) removing.mutate(); }}
       />
+      <Card>
+        <h2 className="font-bold">Account role</h2>
+        <p className="mt-1 text-sm text-slate-500">Make this account an admin, or change it to a customer. Reseller access is granted through the reseller approval flow.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Select aria-label="Account role" className="max-w-48" value={nextRole ?? u.role} onChange={(e) => setNextRole(e.target.value)}>
+            <option value="customer">Customer</option>
+            <option value="admin">Admin</option>
+            {u.role === "reseller" && <option value="reseller">Reseller</option>}
+          </Select>
+          <Button disabled={changeRole.isPending || (nextRole ?? u.role) === u.role} onClick={() => changeRole.mutate(nextRole ?? u.role)}>
+            {changeRole.isPending ? "Saving…" : "Save role"}
+          </Button>
+        </div>
+      </Card>
       <Card>
         <h2 className="font-bold">Wallet adjustment</h2>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -1012,6 +1037,42 @@ export function AdminSupport() {
   );
 }
 
+function ChristmasModeCard({ enabled, onChange }: { enabled: boolean; onChange: (next: boolean) => Promise<void> }) {
+  const [saving, setSaving] = useState(false);
+  const toggle = async () => {
+    setSaving(true);
+    try {
+      await onChange(!enabled);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="christmas-mode-title" className="font-bold">Christmas mode</h2>
+          <p className="mt-1 text-sm text-slate-500">Show a festive snowfall across the website for every visitor. Turn it off any time.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">{enabled ? "On" : "Off"}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-labelledby="christmas-mode-title"
+            disabled={saving}
+            onClick={toggle}
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20 disabled:opacity-60 ${enabled ? "bg-brand-600" : "bg-slate-300 dark:bg-slate-700"}`}
+          >
+            <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${enabled ? "translate-x-6" : "translate-x-1"}`} />
+          </button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function AdminSettings() {
   const qc = useQueryClient();
   const settings = useQuery({ queryKey: ["settings"], queryFn: () => api<Record<string, Record<string, unknown>>>("/admin/settings") });
@@ -1041,6 +1102,10 @@ export function AdminSettings() {
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">Settings</h1>
       <GoogleOAuthSettingsCard />
+      <ChristmasModeCard
+        enabled={settings.data?.seasonal?.christmasMode === true}
+        onChange={(christmasMode) => save("seasonal", { christmasMode }).catch((e) => toast.error(errorMessage(e, "Could not update Christmas mode")))}
+      />
       <RecaptchaSettingsCard data={settings.data?.security} onSave={(value) => save("security", value)} />
       <Card>
         <h2 className="font-bold">Business & customer service</h2>

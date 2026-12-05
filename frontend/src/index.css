@@ -158,6 +158,11 @@ html {
   50% { transform: rotateY(14deg) rotateX(-6deg) translateZ(10px); }
 }
 
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10vh, 0); }
+  100% { transform: translate3d(12px, 110vh, 0); }
+}
+
 @keyframes stat-icon-ring {
   0% {
     transform: scale(1);

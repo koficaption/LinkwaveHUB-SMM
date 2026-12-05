@@ -16,6 +16,7 @@ import { AffiliatePage, AdminAffiliates, ReferralCapture } from "@/pages/custome
 import { RefundPolicyPage, TermsOfServicePage } from "@/pages/legal/LegalPages";
 import { ResellerDashboard, ResellerPricingPage, ResellerStorefrontPage, ResellerCustomersPage, ResellerCustomerDetailPage, ResellerWithdrawPage } from "@/pages/reseller/ResellerPages";
 import { StoreCapture } from "@/components/StoreCapture";
+import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { AdminAnalytics, AdminOverview } from "@/pages/admin/AdminOverview";
 import { AdminCategories, AdminNewOrder, AdminPlatforms, AdminProducts, AdminProviders } from "@/pages/admin/AdminCatalog";
 import {
@@ -38,6 +39,7 @@ export default function App() {
             <CurrencyProvider>
               <ReferralCapture />
               <StoreCapture />
+              <SeasonalTheme />
               <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />

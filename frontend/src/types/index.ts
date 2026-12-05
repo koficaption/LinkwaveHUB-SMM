@@ -287,6 +287,7 @@ export type PublicSettings = {
   currency?: string;
   logoUrl?: string;
   usdToGhs?: number;
+  seasonal?: { christmasMode?: boolean };
   channels?: ChannelLink[];
   loginPopup?: {
     enabled?: boolean;
