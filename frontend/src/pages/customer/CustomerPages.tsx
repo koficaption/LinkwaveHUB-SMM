@@ -929,12 +929,12 @@ export function BecomeResellerPage() {
 
   useEffect(() => {
     if (me?.panel) navigate("/app", { replace: true });
-    if (me?.user.role === "reseller") navigate("/app/reseller", { replace: true });
+    if (me?.user.role === "reseller") navigate("/app", { replace: true });
   }, [me?.panel, me?.user.role, navigate]);
 
   useEffect(() => {
     if (offer.data?.application?.status === "approved") {
-      void refresh().then(() => navigate("/app/reseller", { replace: true }));
+      void refresh().then(() => navigate("/app", { replace: true }));
     }
   }, [offer.data?.application?.status, refresh, navigate]);
 

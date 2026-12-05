@@ -14,7 +14,6 @@ import { ChildPanelsPage } from "@/pages/customer/ChildPanelsPage";
 import { ApiAccessPage, LoyaltyPage } from "@/pages/customer/ApiLoyaltyPages";
 import { AffiliatePage, AdminAffiliates, ReferralCapture } from "@/pages/customer/AffiliatePages";
 import { RefundPolicyPage, TermsOfServicePage } from "@/pages/legal/LegalPages";
-import { ResellerDashboard, ResellerPricingPage, ResellerStorefrontPage, ResellerCustomersPage, ResellerCustomerDetailPage, ResellerWithdrawPage } from "@/pages/reseller/ResellerPages";
 import { StoreCapture } from "@/components/StoreCapture";
 import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { AdminAnalytics, AdminOverview } from "@/pages/admin/AdminOverview";
@@ -73,12 +72,6 @@ export default function App() {
                   <Route path="/app/child-panels" element={<ChildPanelsPage />} />
                   <Route path="/app/support" element={<SupportPage />} />
                   <Route path="/app/notifications" element={<NotificationsPage />} />
-                  <Route path="/app/reseller" element={<Guard roles={["reseller", "admin"]}><ResellerDashboard /></Guard>} />
-                  <Route path="/app/reseller/storefront" element={<Guard roles={["reseller", "admin"]}><ResellerStorefrontPage /></Guard>} />
-                  <Route path="/app/reseller/pricing" element={<Guard roles={["reseller", "admin"]}><ResellerPricingPage /></Guard>} />
-                  <Route path="/app/reseller/customers" element={<Guard roles={["reseller", "admin"]}><ResellerCustomersPage /></Guard>} />
-                  <Route path="/app/reseller/customers/:id" element={<Guard roles={["reseller", "admin"]}><ResellerCustomerDetailPage /></Guard>} />
-                  <Route path="/app/reseller/withdraw" element={<Guard roles={["reseller", "admin"]}><ResellerWithdrawPage /></Guard>} />
                 </Route>
               </Route>
               <Route element={<Guard roles={["admin"]} />}>

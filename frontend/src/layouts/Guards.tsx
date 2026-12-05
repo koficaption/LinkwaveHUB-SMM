@@ -26,15 +26,6 @@ export function CustomerLayout() {
     { to: "/app/support", label: "Support Tickets", icon: <Ticket className="h-5 w-5" /> },
     { to: "/app/notifications", label: "Notifications", icon: <Bell className="h-5 w-5" /> },
   ];
-  if (me?.user.role === "reseller") {
-    items.push(
-      { to: "/app/reseller", label: "Reseller", icon: <Store className="h-5 w-5" /> },
-      { to: "/app/reseller/storefront", label: "Storefront", icon: <Store className="h-5 w-5" /> },
-      { to: "/app/reseller/pricing", label: "Pricing", icon: <Wallet className="h-5 w-5" /> },
-      { to: "/app/reseller/customers", label: "Customers", icon: <Users className="h-5 w-5" /> },
-      { to: "/app/reseller/withdraw", label: "Withdraw", icon: <Banknote className="h-5 w-5" /> },
-    );
-  }
   if (!panel) {
     items.push({
       to: "/app/child-panels",
