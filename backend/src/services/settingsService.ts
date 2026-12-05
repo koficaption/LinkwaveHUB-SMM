@@ -103,6 +103,9 @@ const defaults: Record<string, unknown> = {
     pass: "",
     from: "LinkBoost Growth SMM <support@linkboostgrowth.com>",
   },
+  seasonal: {
+    christmasMode: false,
+  },
   security: {
     recaptchaEnabled: true,
     recaptchaSiteKey: "",
@@ -179,6 +182,9 @@ export async function getPublicSettings() {
     channels: (channels.items ?? []).filter((item) => item?.name && item?.url),
     loginPopup: publicLoginPopup(all.notifications as Record<string, unknown>),
     affiliates: all.affiliates,
+    seasonal: {
+      christmasMode: Boolean((all.seasonal as Record<string, unknown> | undefined)?.christmasMode),
+    },
     payments: {
       minWalletDepositGhs: parseMinWalletDepositGhs(payments.minWalletDepositGhs),
       korapayCustomerPaysFees: payments.korapayCustomerPaysFees !== false,

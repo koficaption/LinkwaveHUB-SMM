@@ -35,9 +35,6 @@ export function AccountMenu() {
     { to: "/app/wallet", label: "Wallet" },
     { to: "/app/wallet", label: "Transactions" },
     ...(!panel ? [{ to: "/app/api", label: "API Developer" }] : []),
-    ...(me.user.role === "reseller" || me.user.role === "admin"
-      ? [{ to: "/app/reseller", label: "Reseller Dashboard" }]
-      : []),
     ...(!panel ? [{ to: "/app/child-panels", label: "Child Panels" }] : []),
     { to: "/app/profile", label: "Settings" },
   ];

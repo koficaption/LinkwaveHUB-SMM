@@ -90,7 +90,25 @@ export async function createUser(input: {
   return user;
 }
 
+async function assertCanRemoveAdminRole(id: string, actor: AuthUser) {
+  if (id === actor.id) throw new AppError("You cannot remove your own admin role", 400);
+  const target = await queryOne<{ role: string; email: string }>(
+    `SELECT role, email FROM users WHERE id = $1 AND deleted_at IS NULL`,
+    [id]
+  );
+  if (target?.role !== "admin") return;
+  if (String(target.email).toLowerCase() === PRIMARY_ADMIN_EMAIL) {
+    throw new AppError("This admin account cannot be changed", 400);
+  }
+  const others = await queryOne<{ count: string }>(
+    `SELECT COUNT(*) FROM users WHERE role = 'admin' AND id <> $1 AND deleted_at IS NULL`,
+    [id]
+  );
+  if (Number(others?.count ?? 0) < 1) throw new AppError("Cannot remove the last admin", 400);
+}
+
 export async function updateUser(id: string, input: Record<string, unknown>, actor: AuthUser, ip?: string) {
+  if (input.role && input.role !== "admin") await assertCanRemoveAdminRole(id, actor);
   const user = await queryOne(
     `UPDATE users SET
       full_name = COALESCE($2, full_name),
