@@ -68,7 +68,7 @@ export default function App() {
                   <Route path="/app/refund-policy" element={<RefundPolicyPage />} />
                   <Route path="/app/terms" element={<TermsOfServicePage />} />
                   <Route path="/app/profile" element={<ProfilePage />} />
-                  <Route path="/app/become-reseller" element={<Navigate to="/app/child-panels" replace />} />
+                  <Route path="/app/become-reseller" element={<Navigate to="/app" replace />} />
                   <Route path="/app/child-panels" element={<ChildPanelsPage />} />
                   <Route path="/app/support" element={<SupportPage />} />
                   <Route path="/app/notifications" element={<NotificationsPage />} />
